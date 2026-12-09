@@ -184,6 +184,11 @@ dialog{overscroll-behavior:contain}
 .edition-options .edition-option[aria-pressed=true]{background:#4b3b22;border-color:#d6b77a;color:#ffe4ae;font-weight:800}
 .edition-options p{font-size:12px;color:#aab8c8;grid-column:1/-1}
 @media(max-width:600px){.filters-panel>.controls>.edition-panel{padding:9px}.edition-options{grid-template-columns:repeat(3,minmax(0,1fr));max-height:180px}}
+
+/* Always-visible clear filters action, with foil filter removed */
+.filters-panel>.controls>.reset-filters{display:flex;align-items:center;justify-content:center;min-width:0;width:100%;height:44px;margin:0;padding:8px 10px;border:1px solid #72644f;background:#252b33;color:#ead4a6;font-weight:720;font-size:12px;white-space:nowrap;grid-column:auto}
+.filters-panel>.controls>.reset-filters:hover{border-color:#d6b77a;background:#3a3328}
+@media(max-width:600px){.filters-panel>.controls>.reset-filters{grid-column:1/-1}}
 </style>
 </head>
 <body class="mode-catalog">
@@ -208,7 +213,7 @@ dialog{overscroll-behavior:contain}
 <section class="filters-panel" aria-label="Фильтры"><div class="panel-top"><span class="panel-label">ФИЛЬТРЫ И СОРТИРОВКА</span><span class="panel-help">Уточни результаты поиска</span></div>
 <div class="controls">
 <select id="sort" aria-label="Сортировка"><option value="original">Исходный порядок</option><option value="name">По названию</option><option value="qty">По количеству</option></select>
-<select id="foil" aria-label="Покрытие"><option value="all">Все карты</option><option value="foil">Только foil</option><option value="normal">Без foil</option></select>
+
 <button id="editionToggle" class="edition-trigger" type="button" aria-controls="editionPanel" aria-expanded="false">Все издания <span aria-hidden="true">⌄</span></button>
 <select id="set" class="edition-source" aria-label="Издание" hidden><option value="all">Все издания</option></select>
 <select id="color" aria-label="Цвет карты"><option value="all">Все цвета</option><option value="W">⚪ Белый</option><option value="U">🔵 Синий</option><option value="B">⚫ Чёрный</option><option value="R">🔴 Красный</option><option value="G">🟢 Зелёный</option><option value="M">Многоцветные</option><option value="C">Бесцветные</option></select>
@@ -218,7 +223,7 @@ dialog{overscroll-behavior:contain}
 <select id="rarity" aria-label="Редкость"><option value="all">Любая редкость</option><option value="common">Обычная</option><option value="uncommon">Необычная</option><option value="rare">Редкая</option><option value="mythic">Мифическая</option></select>
 
 <select id="offer" aria-label="Обмен и продажа"><option value="all">Все предложения</option><option value="sell">Продаю</option><option value="trade">Обмен</option></select>
-<button id="resetfilters" type="button" class="reset-filters">Сбросить фильтры</button></div>
+</div><button id="resetfilters" type="button" class="reset-filters">Сбросить фильтры</button>
 <div id="editionPanel" class="edition-panel" hidden>
 <label for="editionSearch">Поиск издания</label>
 <input id="editionSearch" type="search" autocomplete="off" placeholder="Например: FDN, ONE, ZNR…" aria-label="Поиск по коду издания">
@@ -250,11 +255,9 @@ function node(tag,klass,value){const n=document.createElement(tag);if(klass)n.cl
 function setImage(img,card,version,back=false){MTG_CARD_IMAGES.set(img,card,version,back);}
 function updateStats(){const names=new Set(app.cards.map(c=>c.n.toLocaleLowerCase()));byId('collectionStats').textContent=names.size.toLocaleString('ru-RU')+' названий · '+sumQty(app.cards).toLocaleString('ru-RU')+' карт';}
 function fillSets(){const el=byId('set');const previous=el.value;el.replaceChildren(new Option('Все издания','all'));const codes=[...new Set(app.cards.map(c=>String(c.s||'').toUpperCase()))].sort();for(const code of codes)el.add(new Option(code,code));el.value=codes.includes(previous)?previous:'all';refreshEditionPicker();}
-function groupCards(){const q=byId('search').value.toLocaleLowerCase().trim(),listItems=app.listMode?MTG_LIST_SEARCH.read(byId('listText').value):null,foil=byId('foil').value,set=byId('set').value,offer=byId('offer').value;const characteristics={color:byId('color').value,identity:byId('identity').value,type:byId('type').value,rarity:byId('rarity').value,colorCombo:MTG_FILTER_META.comboValue('color'),identityCombo:MTG_FILTER_META.comboValue('identity')};
+function groupCards(){const q=byId('search').value.toLocaleLowerCase().trim(),listItems=app.listMode?MTG_LIST_SEARCH.read(byId('listText').value):null,set=byId('set').value,offer=byId('offer').value;const characteristics={color:byId('color').value,identity:byId('identity').value,type:byId('type').value,rarity:byId('rarity').value,colorCombo:MTG_FILTER_META.comboValue('color'),identityCombo:MTG_FILTER_META.comboValue('identity')};
 const filtered=app.cards.filter(c=>{
 if(app.listMode?!MTG_LIST_SEARCH.matches(c,listItems):!(c.n+' '+c.s+' '+c.c).toLocaleLowerCase().includes(q))return false;
-if(foil==='foil'&&!String(c.f||'').includes('*F*'))return false;
-if(foil==='normal'&&String(c.f||'').includes('*F*'))return false;
 if(set!=='all'&&String(c.s).toUpperCase()!==set)return false;
 if(offer!=='all'&&c.offer!==offer)return false;
 if(!MTG_FILTER_META.matching(c,MTG_FILTER_META.get(c,app.metadata),characteristics))return false;
@@ -372,10 +375,10 @@ byId('editionSearch').addEventListener('keydown',e=>{if(e.key==='Escape'){closeE
 byId('galleryMode').onclick=()=>mode('gallery');
 byId('catalogMode').onclick=()=>mode('catalog');
 byId('search').addEventListener('input',render);
-for(const id of ['sort','foil','set','offer','type','rarity'])byId(id).addEventListener('change',render);
+for(const id of ['sort','set','offer','type','rarity'])byId(id).addEventListener('change',render);
 MTG_FILTER_META.makeCombos('color',render);
 MTG_FILTER_META.makeCombos('identity',render);
-byId('resetfilters').onclick=()=>{byId('search').value='';for(const id of ['foil','set','offer','color','identity','type','rarity'])byId(id).value='all';MTG_FILTER_META.comboReset('color');MTG_FILTER_META.comboReset('identity');byId('sort').value='original';refreshEditionPicker();closeEditionPicker();render();};
+byId('resetfilters').onclick=()=>{byId('search').value='';byId('listText').value='';for(const id of ['set','offer','color','identity','type','rarity'])byId(id).value='all';MTG_FILTER_META.comboReset('color');MTG_FILTER_META.comboReset('identity');byId('sort').value='original';refreshEditionPicker();closeEditionPicker();render();};
 byId('more').onclick=appendCards;
 byId('closeDialog').onclick=closeCard;
 byId('cardDialog').addEventListener('close',()=>{app.opened=null;});
