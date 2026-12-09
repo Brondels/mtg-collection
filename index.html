@@ -133,6 +133,30 @@ dialog{overscroll-behavior:contain}
 .controls>.advanced>summary{box-sizing:border-box;width:190px;max-width:100%;min-width:0;height:42px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:8px 13px}
 .controls>.advanced>.advanced-inner{width:100%;box-sizing:border-box;margin-top:8px}
 @media(max-width:720px){.controls>.advanced,.controls>.advanced[open]{flex-basis:100%;width:100%}.controls>.advanced>summary{width:190px;max-width:100%}}
+
+/* Search separated from filtering · decklist support */
+.search-panel,.filters-panel{border:1px solid #374456;background:linear-gradient(140deg,#1c2633,#171e29);border-radius:13px;padding:14px 16px;margin-top:12px}
+.search-panel{border-color:#61553f;background:linear-gradient(110deg,#282820,#1a2532)}
+.filters-panel{margin-top:11px}
+.panel-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.panel-label{font-size:10px;font-weight:800;letter-spacing:.13em;color:#d9bd82}
+.panel-help,.list-hint{color:#a7b3c2;font-size:12px}
+.search-panel>.search{width:100%;height:44px;background:#232c38;border:1px solid #465267;border-radius:9px;padding:10px 13px}
+.search-modes{display:flex;gap:4px;padding:3px;border:1px solid #5b5240;background:#171d25;border-radius:9px}
+.search-modes button{border:0;background:transparent;color:#a8b5c3;font-size:12px;padding:6px 12px;border-radius:6px;font-weight:700}
+.search-modes button[aria-pressed=true]{color:#1b1915;background:#d1b278}
+#listSearchArea[hidden],#search[hidden]{display:none!important}
+#listSearchArea{display:grid;gap:9px}
+#listText{width:100%;min-height:110px;resize:vertical;border-radius:9px;border:1px solid #576477;background:#19222d;padding:11px 13px;color:#eff2f5;line-height:1.55;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+#listText:focus{outline:2px solid #b99b62;outline-offset:1px}
+.list-feedback{display:flex;align-items:center;flex-wrap:wrap;gap:12px;color:#b9c9b9;font-size:12px;min-height:20px}
+.list-count{font-weight:750;color:#e4cc9d}
+.missing-list{color:#f0bb9d}
+.missing-list summary{cursor:pointer}
+.missing-list div{margin-top:6px;padding:8px 11px;background:#321f2099;border-radius:7px;overflow-wrap:anywhere;line-height:1.65}
+.filters-panel>.controls{margin-top:0}
+.filters-panel .advanced{margin-top:0}
+@media(max-width:720px){.search-panel,.filters-panel{padding:10px;margin-top:10px}.panel-help{display:none}.search-modes button{padding:6px 8px;font-size:11px}.panel-label{font-size:9px}}
 </style>
 </head>
 <body class="mode-catalog">
@@ -149,8 +173,13 @@ dialog{overscroll-behavior:contain}
 <div><div class="caption">ПУБЛИЧНАЯ ГАЛЕРЕЯ</div><h2>Исследовать коллекцию</h2></div>
 <div class="toggle" role="group" aria-label="Режим просмотра"><button id="galleryMode" type="button" aria-pressed="false">▧ Галерея</button><button id="catalogMode" type="button" aria-pressed="true">☷ Каталог</button></div>
 </div>
+<section class="search-panel" aria-label="Поиск по коллекции">
+<div class="panel-top"><span class="panel-label">ПОИСК КАРТ</span><div class="search-modes" role="group" aria-label="Способ поиска"><button id="singleSearch" type="button" aria-pressed="true">Одна карта</button><button id="listSearch" type="button" aria-pressed="false">По списку</button></div></div>
+<input class="search" id="search" type="search" placeholder="Название, издание или номер карты…" aria-label="Поиск карт">
+<div id="listSearchArea" hidden><label class="list-hint" for="listText">Вставь названия по одному на строку (можно с количеством и кодом издания, как в Moxfield)</label><textarea id="listText" rows="5" spellcheck="false" placeholder="1 Sol Ring (CMM) 396&#10;4 Swords to Plowshares&#10;1 Atraxa, Praetors' Voice"></textarea><div id="listFeedback" class="list-feedback" aria-live="polite"></div></div>
+</section>
+<section class="filters-panel" aria-label="Фильтры"><div class="panel-top"><span class="panel-label">ФИЛЬТРЫ И СОРТИРОВКА</span><span class="panel-help">Уточни результаты поиска</span></div>
 <div class="controls">
-<input class="search" id="search" type="search" placeholder="Поиск по названию, изданию или номеру…" aria-label="Поиск карт">
 <select id="sort" aria-label="Сортировка"><option value="original">Исходный порядок</option><option value="name">По названию</option><option value="qty">По количеству</option></select>
 <select id="foil" aria-label="Покрытие"><option value="all">Все карты</option><option value="foil">Только foil</option><option value="normal">Без foil</option></select>
 <select id="set" aria-label="Издание"><option value="all">Все издания</option></select>
@@ -162,7 +191,7 @@ dialog{overscroll-behavior:contain}
 
 <select id="offer" aria-label="Обмен и продажа"><option value="all">Все предложения</option><option value="sell">Продаю</option><option value="trade">Обмен</option></select>
 <button id="resetfilters" type="button" class="reset-filters">Сбросить фильтры</button></div></details>
-</div>
+</div></section>
 <div class="status" id="status" role="status">Загружаем галерею…</div>
 <div class="catalog" id="catalog"></div>
 <p id="empty" hidden>По вашему запросу карты не найдены.</p>
@@ -176,11 +205,11 @@ dialog{overscroll-behavior:contain}
 </div>
 <div class="dialog-inner"><div class="versions" id="versions"></div></div>
 </dialog>
-<script src="config.js"></script><script src="card-filters.js"></script><script src="card-images.js"></script>
+<script src="config.js"></script><script src="card-filters.js"></script><script src="card-images.js"></script><script src="list-search.js"></script>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
-const app={cards:[],metadata:{},revision:-1,mode:'catalog',filtered:[],shown:0,opened:null};
+const app={cards:[],metadata:{},revision:-1,mode:'catalog',filtered:[],shown:0,opened:null,listMode:false};
 const setStatus=(message,error=false)=>{const s=byId('status');s.textContent=message;s.classList.toggle('error',error);};
 const sumQty=cards=>cards.reduce((total,c)=>total+Number(c.q||0),0);
 const imageUrl=(c,version='normal',back=false)=>'https://api.scryfall.com/cards/'+encodeURIComponent(String(c.s).toLowerCase())+'/'+encodeURIComponent(String(c.c))+'?format=image&version='+version+(back?'&face=back':'');
@@ -189,9 +218,9 @@ function node(tag,klass,value){const n=document.createElement(tag);if(klass)n.cl
 function setImage(img,card,version,back=false){MTG_CARD_IMAGES.set(img,card,version,back);}
 function updateStats(){const names=new Set(app.cards.map(c=>c.n.toLocaleLowerCase()));byId('collectionStats').textContent=names.size.toLocaleString('ru-RU')+' названий · '+sumQty(app.cards).toLocaleString('ru-RU')+' карт';}
 function fillSets(){const el=byId('set');const previous=el.value;el.replaceChildren(new Option('Все издания','all'));const codes=[...new Set(app.cards.map(c=>String(c.s||'').toUpperCase()))].sort();for(const code of codes)el.add(new Option(code,code));el.value=codes.includes(previous)?previous:'all';}
-function groupCards(){const q=byId('search').value.toLocaleLowerCase().trim(),foil=byId('foil').value,set=byId('set').value,offer=byId('offer').value;const characteristics={color:byId('color').value,identity:byId('identity').value,type:byId('type').value,rarity:byId('rarity').value,colorCombo:MTG_FILTER_META.comboValue('color'),identityCombo:MTG_FILTER_META.comboValue('identity')};
+function groupCards(){const q=byId('search').value.toLocaleLowerCase().trim(),listItems=app.listMode?MTG_LIST_SEARCH.read(byId('listText').value):null,foil=byId('foil').value,set=byId('set').value,offer=byId('offer').value;const characteristics={color:byId('color').value,identity:byId('identity').value,type:byId('type').value,rarity:byId('rarity').value,colorCombo:MTG_FILTER_META.comboValue('color'),identityCombo:MTG_FILTER_META.comboValue('identity')};
 const filtered=app.cards.filter(c=>{
-if(!(c.n+' '+c.s+' '+c.c).toLocaleLowerCase().includes(q))return false;
+if(app.listMode?!MTG_LIST_SEARCH.matches(c,listItems):!(c.n+' '+c.s+' '+c.c).toLocaleLowerCase().includes(q))return false;
 if(foil==='foil'&&!String(c.f||'').includes('*F*'))return false;
 if(foil==='normal'&&String(c.f||'').includes('*F*'))return false;
 if(set!=='all'&&String(c.s).toUpperCase()!==set)return false;
@@ -206,7 +235,7 @@ if(sort==='name')result.sort((a,b)=>a[0].n.localeCompare(b[0].n));
 if(sort==='qty')result.sort((a,b)=>sumQty(b)-sumQty(a));
 return result;
 }
-function render(){app.filtered=groupCards();app.shown=0;byId('catalog').replaceChildren();byId('empty').hidden=app.filtered.length!==0;appendCards();}
+function render(){renderListFeedback();app.filtered=groupCards();app.shown=0;byId('catalog').replaceChildren();byId('empty').hidden=app.filtered.length!==0;appendCards();}
 function appendCards(){const end=Math.min(app.shown+72,app.filtered.length);const fragment=document.createDocumentFragment();for(const group of app.filtered.slice(app.shown,end)){
 const first=group[0],all=app.cards.filter(c=>c.n.toLocaleLowerCase()===first.n.toLocaleLowerCase());
 const card=node('article','card');
@@ -256,6 +285,26 @@ function startMetadataLoad(){
  }).catch(e=>{metaLoading=false;setStatus('Не все характеристики доступны: '+e.message,true);});
 }
 
+function renderListFeedback(){
+ if(!app.listMode)return;
+ const items=MTG_LIST_SEARCH.read(byId('listText').value),container=byId('listFeedback');
+ container.replaceChildren();
+ if(!items.length){container.textContent='Вставь список карт — подходящие карты появятся ниже.';return;}
+ const result=MTG_LIST_SEARCH.results(items,app.cards);
+ const summary=document.createElement('span');summary.textContent='Найдено: '+result.found.length+' из '+items.length+' названий';summary.className='list-count';container.append(summary);
+ if(result.missing.length){const missing=document.createElement('details');missing.className='missing-list';const title=document.createElement('summary');title.textContent='Нет в коллекции ('+result.missing.length+')';missing.append(title);const list=document.createElement('div');list.textContent=result.missing.map(x=>x.label).join(' · ');missing.append(list);container.append(missing);}
+}
+function setSearchMode(isList){
+ app.listMode=isList;
+ byId('listSearchArea').hidden=!isList;
+ byId('search').hidden=isList;
+ byId('singleSearch').setAttribute('aria-pressed',String(!isList));
+ byId('listSearch').setAttribute('aria-pressed',String(isList));
+ render();
+}
+byId('singleSearch').onclick=()=>setSearchMode(false);
+byId('listSearch').onclick=()=>setSearchMode(true);
+byId('listText').addEventListener('input',render);
 byId('galleryMode').onclick=()=>mode('gallery');
 byId('catalogMode').onclick=()=>mode('catalog');
 byId('search').addEventListener('input',render);
