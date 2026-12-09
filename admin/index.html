@@ -285,7 +285,7 @@ function renderListFeedback(){
  if(!listMode)return;
  const items=MTG_LIST_SEARCH.read($('listText').value),container=$('listFeedback');
  container.replaceChildren();
- if(!items.length){container.textContent='Вставь список карт — подходящие карты появятся ниже.';return;}
+ if(!items.length){container.textContent='Пока список пуст, показана вся коллекция. Вставь или введи названия — останутся только найденные карты.';return;}
  const result=MTG_LIST_SEARCH.results(items,cards);
  const count=document.createElement('span');count.className='list-count';count.textContent='Найдено: '+result.found.length+' из '+items.length+' названий';container.append(count);
  if(result.missing.length){const missing=document.createElement('details');missing.className='missing-list';const title=document.createElement('summary');title.textContent='Нет в коллекции ('+result.missing.length+')';missing.append(title);const text=document.createElement('div');text.textContent=result.missing.map(c=>c.label).join(' · ');missing.append(text);container.append(missing);}
