@@ -43,7 +43,7 @@ function results(items,cards){
  return {found,missing};
 }
 function matches(c,items){
- if(!items.length)return false;
+ if(!items.length)return true;
  const set=new Set(items.map(v=>v.key));
  return keysFor(c).some(k=>set.has(k));
 }
