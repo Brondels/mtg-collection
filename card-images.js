@@ -42,6 +42,7 @@ function release(job){
 }
 function schedule(){
  if(draining)return;
+ for(let i=queue.length-1;i>=0;i--)if(queue[i].cancelled||(queue[i].img.isConnected===false&&queue[i].started))queue.splice(i,1);
  draining=true;
  const elapsed=Date.now()-lastStart;
  const delay=Math.max(0,BASE_GAP_MS+networkPressure*250-elapsed);
@@ -49,17 +50,17 @@ function schedule(){
   draining=false;
   if(active>=Math.max(2,BASE_ACTIVE-Math.min(2,networkPressure))||!queue.length)return;
   const job=queue.shift();
-  if(job.cancelled){schedule();return;}
+  if(job.cancelled||!job.img.isConnected){schedule();return;}
   active++;job.inflight=true;lastStart=Date.now();
   attempt(job);
   if(queue.length)schedule();
  },delay);
 }
 function attempt(job){
- if(job.cancelled){release(job);return;}
+ if(job.cancelled||!job.img.isConnected){release(job);return;}
  const img=job.img,choice=job.candidates[job.index];
  const token=++job.tryToken;
- const timeout=()=>{if(loaded.get(img)===job&&!job.released&&!job.cancelled&&job.tryToken===token&&img.onerror)img.onerror();};
+ const timeout=()=>{if(loaded.get(img)===job&&!job.released&&!job.cancelled&&job.tryToken===token){if(!img.isConnected){job.cancelled=true;img.removeAttribute('src');release(job);}else if(img.onerror)img.onerror();}};
  setTimeout(timeout,choice.kind==='direct'?6500:13000);
  img.dataset.fallback=job.index?'true':'false';
  img.title=job.label+(job.index?' — резервный источник':'');
@@ -109,7 +110,7 @@ function set(img,c,version='normal',back=false){
    if(!entry.isIntersecting)continue;
    watcher.unobserve(entry.target);
    const item=loaded.get(entry.target);
-   if(item)enqueue(item);
+   if(item&&entry.target.isConnected)enqueue(item);
   }
  },{rootMargin:'500px 0px'});
  watcher.observe(img);
