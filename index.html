@@ -77,7 +77,7 @@ dialog .dialog-inner{padding:21px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
-<body class="mode-gallery">
+<body class="mode-catalog">
 <header class="hero"><div class="hero-inner">
 <div>
 <div class="eyebrow">✦ THE ARCHIVE · MAGIC: THE GATHERING</div>
@@ -89,7 +89,7 @@ dialog .dialog-inner{padding:21px}
 <div class="wrap">
 <div class="tools-head">
 <div><div class="caption">ПУБЛИЧНАЯ ГАЛЕРЕЯ</div><h2>Исследовать коллекцию</h2></div>
-<div class="toggle" role="group" aria-label="Режим просмотра"><button id="galleryMode" type="button" aria-pressed="true">▧ Галерея</button><button id="catalogMode" type="button" aria-pressed="false">☷ Каталог</button></div>
+<div class="toggle" role="group" aria-label="Режим просмотра"><button id="galleryMode" type="button" aria-pressed="false">▧ Галерея</button><button id="catalogMode" type="button" aria-pressed="true">☷ Каталог</button></div>
 </div>
 <div class="controls">
 <input class="search" id="search" type="search" placeholder="Поиск по названию, изданию или номеру…" aria-label="Поиск карт">
@@ -115,7 +115,7 @@ dialog .dialog-inner{padding:21px}
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
-const app={cards:[],revision:-1,mode:'gallery',filtered:[],shown:0,opened:null};
+const app={cards:[],revision:-1,mode:'catalog',filtered:[],shown:0,opened:null};
 const setStatus=(message,error=false)=>{const s=byId('status');s.textContent=message;s.classList.toggle('error',error);};
 const sumQty=cards=>cards.reduce((total,c)=>total+Number(c.q||0),0);
 const imageUrl=(c,version='normal',back=false)=>'https://api.scryfall.com/cards/'+encodeURIComponent(String(c.s).toLowerCase())+'/'+encodeURIComponent(String(c.c))+'?format=image&version='+version+(back?'&face=back':'');
