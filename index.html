@@ -170,6 +170,20 @@ dialog{overscroll-behavior:contain}
 .filters-panel .advanced-inner>.mana-combo-panel{grid-column:1/-1}
 @media(max-width:900px){.filters-panel>.controls{grid-template-columns:repeat(3,minmax(0,1fr))}.filters-panel>.controls>.advanced-inner{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.filters-panel>.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.filters-panel>.controls>.advanced-inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:9px}.filters-panel .advanced-trigger{font-size:12px}.filters-panel .advanced-inner>.reset-filters{grid-column:1/-1}}
+
+/* Edition chooser — bounded in-page list with search, never browser-native full-height popup */
+.filters-panel .edition-source[hidden],.filters-panel .edition-panel[hidden]{display:none!important}
+.filters-panel>.controls>.edition-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:44px;min-width:0;background:#222b38;border:1px solid #455063;border-radius:9px;color:#eff2f5;padding:9px 12px;font-size:13px;text-align:left;white-space:nowrap;overflow:hidden}
+.filters-panel>.controls>.edition-trigger:hover,.filters-panel>.controls>.edition-trigger[aria-expanded=true]{border-color:#d6b77a}
+.filters-panel>.controls>.edition-panel{grid-column:1/-1;min-width:0;width:100%;padding:13px;background:#1a222e;border:1px solid #605138;border-radius:11px;display:grid;grid-template-columns:1fr;gap:9px}
+.edition-panel label{font-size:11px;color:#d9bd82;font-weight:800;letter-spacing:.07em}
+.filters-panel .edition-panel #editionSearch{width:100%;max-width:none;min-width:0;height:40px;flex:none;background:#242d3b;border:1px solid #465267;border-radius:8px;padding:8px 12px}
+.edition-options{max-height:190px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:7px;overscroll-behavior:contain}
+.edition-options .edition-option{width:100%;min-width:0;min-height:36px;border:1px solid #455063;border-radius:7px;color:#dbe5f1;background:#232c38;text-align:center;padding:7px;font-size:12px}
+.edition-options .edition-option:hover{border-color:#d6b77a;background:#323b47}
+.edition-options .edition-option[aria-pressed=true]{background:#4b3b22;border-color:#d6b77a;color:#ffe4ae;font-weight:800}
+.edition-options p{font-size:12px;color:#aab8c8;grid-column:1/-1}
+@media(max-width:600px){.filters-panel>.controls>.edition-panel{padding:9px}.edition-options{grid-template-columns:repeat(3,minmax(0,1fr));max-height:180px}}
 </style>
 </head>
 <body class="mode-catalog">
@@ -195,7 +209,8 @@ dialog{overscroll-behavior:contain}
 <div class="controls">
 <select id="sort" aria-label="Сортировка"><option value="original">Исходный порядок</option><option value="name">По названию</option><option value="qty">По количеству</option></select>
 <select id="foil" aria-label="Покрытие"><option value="all">Все карты</option><option value="foil">Только foil</option><option value="normal">Без foil</option></select>
-<select id="set" aria-label="Издание"><option value="all">Все издания</option></select>
+<button id="editionToggle" class="edition-trigger" type="button" aria-controls="editionPanel" aria-expanded="false">Все издания <span aria-hidden="true">⌄</span></button>
+<select id="set" class="edition-source" aria-label="Издание" hidden><option value="all">Все издания</option></select>
 <select id="color" aria-label="Цвет карты"><option value="all">Все цвета</option><option value="W">⚪ Белый</option><option value="U">🔵 Синий</option><option value="B">⚫ Чёрный</option><option value="R">🔴 Красный</option><option value="G">🟢 Зелёный</option><option value="M">Многоцветные</option><option value="C">Бесцветные</option></select>
 <button id="advancedToggle" class="advanced-trigger" type="button" aria-controls="advancedContent" aria-expanded="false">Доп. фильтры <span aria-hidden="true">⌄</span></button><div class="advanced-inner" id="advancedContent" hidden>
 <select id="identity" aria-label="Цветовая идентичность для Commander"><option value="all">Любая идентичность</option><option value="W">⚪ Белая</option><option value="U">🔵 Синяя</option><option value="B">⚫ Чёрная</option><option value="R">🔴 Красная</option><option value="G">🟢 Зелёная</option><option value="M">Многоцветная</option><option value="C">Бесцветная</option></select>
@@ -204,7 +219,11 @@ dialog{overscroll-behavior:contain}
 
 <select id="offer" aria-label="Обмен и продажа"><option value="all">Все предложения</option><option value="sell">Продаю</option><option value="trade">Обмен</option></select>
 <button id="resetfilters" type="button" class="reset-filters">Сбросить фильтры</button></div>
-</div></section>
+<div id="editionPanel" class="edition-panel" hidden>
+<label for="editionSearch">Поиск издания</label>
+<input id="editionSearch" type="search" autocomplete="off" placeholder="Например: FDN, ONE, ZNR…" aria-label="Поиск по коду издания">
+<div id="editionOptions" class="edition-options" role="group" aria-label="Доступные издания"></div>
+</div></div></section>
 <div class="status" id="status" role="status">Загружаем галерею…</div>
 <div class="catalog" id="catalog"></div>
 <p id="empty" hidden>По вашему запросу карты не найдены.</p>
@@ -230,7 +249,7 @@ const finish=c=>String(c.f||'').includes('*F*')?'Foil':String(c.f||'').includes(
 function node(tag,klass,value){const n=document.createElement(tag);if(klass)n.className=klass;if(value!==undefined)n.textContent=String(value);return n;}
 function setImage(img,card,version,back=false){MTG_CARD_IMAGES.set(img,card,version,back);}
 function updateStats(){const names=new Set(app.cards.map(c=>c.n.toLocaleLowerCase()));byId('collectionStats').textContent=names.size.toLocaleString('ru-RU')+' названий · '+sumQty(app.cards).toLocaleString('ru-RU')+' карт';}
-function fillSets(){const el=byId('set');const previous=el.value;el.replaceChildren(new Option('Все издания','all'));const codes=[...new Set(app.cards.map(c=>String(c.s||'').toUpperCase()))].sort();for(const code of codes)el.add(new Option(code,code));el.value=codes.includes(previous)?previous:'all';}
+function fillSets(){const el=byId('set');const previous=el.value;el.replaceChildren(new Option('Все издания','all'));const codes=[...new Set(app.cards.map(c=>String(c.s||'').toUpperCase()))].sort();for(const code of codes)el.add(new Option(code,code));el.value=codes.includes(previous)?previous:'all';refreshEditionPicker();}
 function groupCards(){const q=byId('search').value.toLocaleLowerCase().trim(),listItems=app.listMode?MTG_LIST_SEARCH.read(byId('listText').value):null,foil=byId('foil').value,set=byId('set').value,offer=byId('offer').value;const characteristics={color:byId('color').value,identity:byId('identity').value,type:byId('type').value,rarity:byId('rarity').value,colorCombo:MTG_FILTER_META.comboValue('color'),identityCombo:MTG_FILTER_META.comboValue('identity')};
 const filtered=app.cards.filter(c=>{
 if(app.listMode?!MTG_LIST_SEARCH.matches(c,listItems):!(c.n+' '+c.s+' '+c.c).toLocaleLowerCase().includes(q))return false;
@@ -319,13 +338,44 @@ byId('singleSearch').onclick=()=>setSearchMode(false);
 byId('listSearch').onclick=()=>setSearchMode(true);
 byId('listText').addEventListener('input',render);
 byId('advancedToggle').onclick=()=>{const p=byId('advancedContent');p.hidden=!p.hidden;byId('advancedToggle').setAttribute('aria-expanded',String(!p.hidden));};
+
+function refreshEditionPicker(){
+ const selected=byId('set').value;
+ byId('editionToggle').firstChild.textContent=selected==='all'?'Все издания ':selected+' ';
+ if(!byId('editionPanel').hidden)renderEditionOptions();
+}
+function renderEditionOptions(){
+ const el=byId('editionOptions'),codes=[...byId('set').options].map(o=>({value:o.value,label:o.textContent}));
+ const needle=byId('editionSearch').value.trim().toLocaleLowerCase();
+ el.replaceChildren();
+ const visible=codes.filter(o=>o.value==='all'||o.label.toLocaleLowerCase().includes(needle));
+ for(const opt of visible){
+  const button=document.createElement('button');button.type='button';button.className='edition-option';
+  button.textContent=opt.label;button.setAttribute('aria-pressed',String(byId('set').value===opt.value));
+  button.onclick=()=>{byId('set').value=opt.value;closeEditionPicker();refreshEditionPicker();byId('set').dispatchEvent(new Event('change',{bubbles:true}));};
+  el.append(button);
+ }
+ if(!visible.length)el.append(Object.assign(document.createElement('p'),{textContent:'Издания не найдены'}));
+}
+function closeEditionPicker(){
+ byId('editionPanel').hidden=true;
+ byId('editionToggle').setAttribute('aria-expanded','false');
+}
+byId('editionToggle').onclick=()=>{
+ const panel=byId('editionPanel'),opening=panel.hidden;
+ panel.hidden=!opening;byId('editionToggle').setAttribute('aria-expanded',String(opening));
+ if(opening){byId('editionSearch').value='';renderEditionOptions();byId('editionSearch').focus();}
+};
+byId('editionSearch').addEventListener('input',renderEditionOptions);
+byId('editionSearch').addEventListener('keydown',e=>{if(e.key==='Escape'){closeEditionPicker();byId('editionToggle').focus();}});
+
 byId('galleryMode').onclick=()=>mode('gallery');
 byId('catalogMode').onclick=()=>mode('catalog');
 byId('search').addEventListener('input',render);
 for(const id of ['sort','foil','set','offer','type','rarity'])byId(id).addEventListener('change',render);
 MTG_FILTER_META.makeCombos('color',render);
 MTG_FILTER_META.makeCombos('identity',render);
-byId('resetfilters').onclick=()=>{byId('search').value='';for(const id of ['foil','set','offer','color','identity','type','rarity'])byId(id).value='all';MTG_FILTER_META.comboReset('color');MTG_FILTER_META.comboReset('identity');byId('sort').value='original';render();};
+byId('resetfilters').onclick=()=>{byId('search').value='';for(const id of ['foil','set','offer','color','identity','type','rarity'])byId(id).value='all';MTG_FILTER_META.comboReset('color');MTG_FILTER_META.comboReset('identity');byId('sort').value='original';refreshEditionPicker();closeEditionPicker();render();};
 byId('more').onclick=appendCards;
 byId('closeDialog').onclick=closeCard;
 byId('cardDialog').addEventListener('close',()=>{app.opened=null;});
