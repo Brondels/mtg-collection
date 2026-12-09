@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111720">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23111720%22/%3E%3Cpath d=%22M32 9 54 32 32 55 10 32Z%22 fill=%22%23ddbc7c%22/%3E%3C/svg%3E">
 <meta name="description" content="Публичная галерея коллекции Magic: The Gathering — Brondels’ Archive">
 <title>Brondels’ Archive — коллекция Magic: The Gathering</title>
 <style>
@@ -264,7 +265,7 @@ dialog{overscroll-behavior:contain}
 </div>
 <div class="dialog-inner"><div class="versions" id="versions"></div></div>
 </dialog>
-<script src="config.js"></script><script src="card-filters.js"></script><script src="card-images.js?v=2"></script><script src="list-search.js"></script>
+<script src="config.js"></script><script src="card-filters.js"></script><script src="card-images.js?v=4"></script><script src="list-search.js"></script>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
@@ -322,7 +323,7 @@ const url=cfg.url+'/rest/v1/collection_public?select=payload%2Crevision&id=eq.1'
 const res=await fetch(url,{headers:{'apikey':cfg.key,'Accept':'application/json'},cache:'no-store'});
 if(!res.ok)throw new Error('Ошибка подключения ('+res.status+')');
 const rows=await res.json();const data=rows[0];if(!data||!data.payload||!Array.isArray(data.payload.cards))throw new Error('Коллекция пока не опубликована');
-if(data.revision!==app.revision){app.revision=data.revision;app.cards=data.payload.cards;app.metadata=data.payload.metadata||{};MTG_FILTER_META.seed(app.cards,app.metadata);updateStats();fillSets();render();startMetadataLoad();}
+if(data.revision!==app.revision){app.revision=data.revision;app.cards=data.payload.cards;app.metadata=data.payload.metadata||{};MTG_FILTER_META.seed(app.cards,app.metadata);updateStats();fillSets();render();}
 setStatus('Коллекция синхронизирована · '+app.cards.length.toLocaleString('ru-RU')+' позиций');
 }catch(e){setStatus(e.message,true);}
 }
