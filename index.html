@@ -183,7 +183,7 @@ function node(tag,klass,value){const n=document.createElement(tag);if(klass)n.cl
 function setImage(img,card,version,back=false){MTG_CARD_IMAGES.set(img,card,version,back);}
 function updateStats(){const names=new Set(app.cards.map(c=>c.n.toLocaleLowerCase()));byId('collectionStats').textContent=names.size.toLocaleString('ru-RU')+' названий · '+sumQty(app.cards).toLocaleString('ru-RU')+' карт';}
 function fillSets(){const el=byId('set');const previous=el.value;el.replaceChildren(new Option('Все издания','all'));const codes=[...new Set(app.cards.map(c=>String(c.s||'').toUpperCase()))].sort();for(const code of codes)el.add(new Option(code,code));el.value=codes.includes(previous)?previous:'all';}
-function groupCards(){const q=byId('search').value.toLocaleLowerCase().trim(),foil=byId('foil').value,set=byId('set').value,offer=byId('offer').value;const characteristics={color:byId('color').value,identity:byId('identity').value,type:byId('type').value,rarity:byId('rarity').value};
+function groupCards(){const q=byId('search').value.toLocaleLowerCase().trim(),foil=byId('foil').value,set=byId('set').value,offer=byId('offer').value;const characteristics={color:byId('color').value,identity:byId('identity').value,type:byId('type').value,rarity:byId('rarity').value,colorCombo:MTG_FILTER_META.comboValue('color'),identityCombo:MTG_FILTER_META.comboValue('identity')};
 const filtered=app.cards.filter(c=>{
 if(!(c.n+' '+c.s+' '+c.c).toLocaleLowerCase().includes(q))return false;
 if(foil==='foil'&&!String(c.f||'').includes('*F*'))return false;
@@ -253,8 +253,10 @@ function startMetadataLoad(){
 byId('galleryMode').onclick=()=>mode('gallery');
 byId('catalogMode').onclick=()=>mode('catalog');
 byId('search').addEventListener('input',render);
-for(const id of ['sort','foil','set','offer','color','identity','type','rarity'])byId(id).addEventListener('change',render);
-byId('resetfilters').onclick=()=>{byId('search').value='';for(const id of ['foil','set','offer','color','identity','type','rarity'])byId(id).value='all';byId('sort').value='original';render();};
+for(const id of ['sort','foil','set','offer','type','rarity'])byId(id).addEventListener('change',render);
+MTG_FILTER_META.makeCombos('color',render);
+MTG_FILTER_META.makeCombos('identity',render);
+byId('resetfilters').onclick=()=>{byId('search').value='';for(const id of ['foil','set','offer','color','identity','type','rarity'])byId(id).value='all';MTG_FILTER_META.comboReset('color');MTG_FILTER_META.comboReset('identity');byId('sort').value='original';render();};
 byId('more').onclick=appendCards;
 byId('closeDialog').onclick=closeCard;
 byId('cardDialog').addEventListener('close',()=>{app.opened=null;});
