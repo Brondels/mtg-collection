@@ -157,6 +157,19 @@ dialog{overscroll-behavior:contain}
 .filters-panel>.controls{margin-top:0}
 .filters-panel .advanced{margin-top:0}
 @media(max-width:720px){.search-panel,.filters-panel{padding:10px;margin-top:10px}.panel-help{display:none}.search-modes button{padding:6px 8px;font-size:11px}.panel-label{font-size:9px}}
+
+/* v5.1 — distribute filters across the entire panel, with advanced controls underneath */
+.filters-panel>.controls{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch;width:100%}
+.filters-panel>.controls>select{display:block;width:100%;max-width:none!important;min-width:0!important;flex:none!important;height:44px}
+.filters-panel .advanced-trigger{width:100%;min-width:0;border:1px solid #827253;border-radius:9px;color:#dfc795;background:#242a32;cursor:pointer;font-size:13px;font-weight:720;height:44px;padding:8px 11px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
+.filters-panel .advanced-trigger[aria-expanded=true]{border-color:#d6b77a;background:#342f25}
+.filters-panel .advanced-trigger:hover{border-color:#d9bd82}
+.filters-panel>.controls>.advanced-inner{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:100%;min-width:0;margin:0;padding:12px;background:#1a222e;border:1px solid #3c4656;border-radius:10px}
+.filters-panel>.controls>.advanced-inner[hidden]{display:none!important}
+.filters-panel .advanced-inner>select,.filters-panel .advanced-inner>.reset-filters{width:100%;min-width:0;max-width:none!important;flex:none!important;height:42px}
+.filters-panel .advanced-inner>.mana-combo-panel{grid-column:1/-1}
+@media(max-width:900px){.filters-panel>.controls{grid-template-columns:repeat(3,minmax(0,1fr))}.filters-panel>.controls>.advanced-inner{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.filters-panel>.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.filters-panel>.controls>.advanced-inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:9px}.filters-panel .advanced-trigger{font-size:12px}.filters-panel .advanced-inner>.reset-filters{grid-column:1/-1}}
 </style>
 </head>
 <body class="mode-catalog">
@@ -184,13 +197,13 @@ dialog{overscroll-behavior:contain}
 <select id="foil" aria-label="Покрытие"><option value="all">Все карты</option><option value="foil">Только foil</option><option value="normal">Без foil</option></select>
 <select id="set" aria-label="Издание"><option value="all">Все издания</option></select>
 <select id="color" aria-label="Цвет карты"><option value="all">Все цвета</option><option value="W">⚪ Белый</option><option value="U">🔵 Синий</option><option value="B">⚫ Чёрный</option><option value="R">🔴 Красный</option><option value="G">🟢 Зелёный</option><option value="M">Многоцветные</option><option value="C">Бесцветные</option></select>
-<details class="advanced" id="advanced"><summary>Доп. фильтры ▾</summary><div class="advanced-inner">
+<button id="advancedToggle" class="advanced-trigger" type="button" aria-controls="advancedContent" aria-expanded="false">Доп. фильтры <span aria-hidden="true">⌄</span></button><div class="advanced-inner" id="advancedContent" hidden>
 <select id="identity" aria-label="Цветовая идентичность для Commander"><option value="all">Любая идентичность</option><option value="W">⚪ Белая</option><option value="U">🔵 Синяя</option><option value="B">⚫ Чёрная</option><option value="R">🔴 Красная</option><option value="G">🟢 Зелёная</option><option value="M">Многоцветная</option><option value="C">Бесцветная</option></select>
 <select id="type" aria-label="Тип карты"><option value="all">Все типы</option><option value="Creature">Существа</option><option value="Land">Земли</option><option value="Instant">Мгновенное заклинание</option><option value="Sorcery">Волшебство</option><option value="Artifact">Артефакты</option><option value="Enchantment">Чары</option><option value="Planeswalker">Плейнсволкеры</option><option value="Battle">Битвы</option></select>
 <select id="rarity" aria-label="Редкость"><option value="all">Любая редкость</option><option value="common">Обычная</option><option value="uncommon">Необычная</option><option value="rare">Редкая</option><option value="mythic">Мифическая</option></select>
 
 <select id="offer" aria-label="Обмен и продажа"><option value="all">Все предложения</option><option value="sell">Продаю</option><option value="trade">Обмен</option></select>
-<button id="resetfilters" type="button" class="reset-filters">Сбросить фильтры</button></div></details>
+<button id="resetfilters" type="button" class="reset-filters">Сбросить фильтры</button></div>
 </div></section>
 <div class="status" id="status" role="status">Загружаем галерею…</div>
 <div class="catalog" id="catalog"></div>
@@ -305,6 +318,7 @@ function setSearchMode(isList){
 byId('singleSearch').onclick=()=>setSearchMode(false);
 byId('listSearch').onclick=()=>setSearchMode(true);
 byId('listText').addEventListener('input',render);
+byId('advancedToggle').onclick=()=>{const p=byId('advancedContent');p.hidden=!p.hidden;byId('advancedToggle').setAttribute('aria-expanded',String(!p.hidden));};
 byId('galleryMode').onclick=()=>mode('gallery');
 byId('catalogMode').onclick=()=>mode('catalog');
 byId('search').addEventListener('input',render);
