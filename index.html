@@ -90,6 +90,43 @@ dialog .dialog-inner{padding:21px}
 .card-art{position:relative}
 .card-art:has(img[data-fallback="true"])::after{content:"арт другого издания";position:absolute;bottom:8px;left:8px;padding:3px 6px;font-size:10px;font-weight:650;border-radius:5px;color:#eddfbc;background:#15191fe0;border:1px solid #aa9063}
 .version:has(>img[data-fallback="true"])::before{content:"Арт другого издания";display:block;color:#ddc593;font-size:10px;padding-bottom:5px}
+
+/* UI polish v4 — consistent controls, cards, and modal spacing */
+:root{--accent-border:#a48b5c}
+body{overflow-x:hidden}
+.wrap{padding-top:22px}
+.tools-head{margin-bottom:16px}
+.controls{align-items:stretch}
+.controls>*{min-width:0}
+.controls input,.controls select,.advanced>summary{height:44px;min-height:44px;transition:border-color .15s ease,background .15s ease}
+.controls input:focus,.controls select:focus{border-color:var(--gold);outline:2px solid #d5bb7933;outline-offset:0}
+.controls select{min-width:120px;max-width:230px;text-overflow:ellipsis}
+.search{min-width:240px;flex:2 1 420px}
+.advanced{min-width:165px;flex:0 1 195px}
+.advanced>summary{display:flex;align-items:center;justify-content:center;text-align:center;padding:9px 13px}
+.advanced[open]{flex:1 1 100%;min-width:0}
+.advanced-inner{gap:9px}
+.advanced-inner select{max-width:none;flex:1 1 175px}
+.status{min-height:20px;margin-top:12px}
+.catalog{align-items:stretch}
+.card{display:flex;flex-direction:column;min-height:0}
+.card-art{flex:0 0 auto}
+.card h3{margin:11px 2px 6px;min-height:42px}
+.card-desc{margin:0 2px 12px;min-height:18px}
+.open-card{margin-top:auto;min-height:40px}
+.card-tag{min-height:32px;display:flex;align-items:center;line-height:1.3}
+.version{display:flex;flex-direction:column}
+.version a{margin-top:auto;padding-top:10px}
+.version .alt-face{align-self:flex-start}
+.dialog-top{gap:14px}
+.dialog-top h2{overflow-wrap:anywhere}
+.dialog-inner{overflow-x:hidden}
+dialog{overscroll-behavior:contain}
+.card-art img{background:#101720}
+@media(min-width:1450px){.catalog{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:1100px){.controls select{flex:1 1 150px;max-width:none}.search{flex-basis:100%}.advanced{flex:1 1 185px}}
+@media(max-width:720px){.wrap{padding:18px 10px}.tools-head{margin-bottom:12px}.controls{gap:7px}.controls select{flex:1 1 calc(50% - 4px);min-width:0;max-width:none}.search{min-width:0;flex-basis:100%}.advanced{min-width:0;flex:1 1 calc(50% - 4px)}.advanced[open]{flex-basis:100%}.advanced-inner select{flex:1 1 calc(50% - 4px);min-width:0}.catalog{gap:9px}.card{padding:7px}.card-tag{min-height:29px;font-size:10px}.card h3{min-height:48px;font-size:12px}.card-desc{min-height:29px;font-size:10px}.open-card{min-height:38px}.dialog-top{flex-direction:row;align-items:center}.dialog-top button{align-self:auto;white-space:normal;max-width:145px}.versions{gap:8px}.version a{font-size:11px}}
+@media(max-width:380px){.tools-head{align-items:start}.card h3{min-height:50px}.card-desc{min-height:38px}.dialog-top{flex-wrap:wrap}.dialog-top button{max-width:none;width:100%}}
 </style>
 </head>
 <body class="mode-catalog">
@@ -116,7 +153,7 @@ dialog .dialog-inner{padding:21px}
 <select id="identity" aria-label="Цветовая идентичность для Commander"><option value="all">Любая идентичность</option><option value="W">⚪ Белая</option><option value="U">🔵 Синяя</option><option value="B">⚫ Чёрная</option><option value="R">🔴 Красная</option><option value="G">🟢 Зелёная</option><option value="M">Многоцветная</option><option value="C">Бесцветная</option></select>
 <select id="type" aria-label="Тип карты"><option value="all">Все типы</option><option value="Creature">Существа</option><option value="Land">Земли</option><option value="Instant">Мгновенные</option><option value="Sorcery">Волшебства</option><option value="Artifact">Артефакты</option><option value="Enchantment">Чары</option><option value="Planeswalker">Плейнсволкеры</option><option value="Battle">Битвы</option></select>
 <select id="rarity" aria-label="Редкость"><option value="all">Любая редкость</option><option value="common">Обычная</option><option value="uncommon">Необычная</option><option value="rare">Редкая</option><option value="mythic">Мифическая</option></select>
-<select id="mv" aria-label="Мана-стоимость"><option value="all">Любая мана-стоимость</option><option value="0">MV 0</option><option value="1">MV 1</option><option value="2">MV 2</option><option value="3">MV 3</option><option value="4">MV 4</option><option value="5">MV 5</option><option value="6">MV 6</option><option value="7+">MV 7+</option></select>
+
 <select id="offer" aria-label="Обмен и продажа"><option value="all">Все предложения</option><option value="sell">Продаю</option><option value="trade">Обмен</option></select>
 <button id="resetfilters" type="button" class="reset-filters">Сбросить фильтры</button></div></details>
 </div>
@@ -146,7 +183,7 @@ function node(tag,klass,value){const n=document.createElement(tag);if(klass)n.cl
 function setImage(img,card,version,back=false){MTG_CARD_IMAGES.set(img,card,version,back);}
 function updateStats(){const names=new Set(app.cards.map(c=>c.n.toLocaleLowerCase()));byId('collectionStats').textContent=names.size.toLocaleString('ru-RU')+' названий · '+sumQty(app.cards).toLocaleString('ru-RU')+' карт';}
 function fillSets(){const el=byId('set');const previous=el.value;el.replaceChildren(new Option('Все издания','all'));const codes=[...new Set(app.cards.map(c=>String(c.s||'').toUpperCase()))].sort();for(const code of codes)el.add(new Option(code,code));el.value=codes.includes(previous)?previous:'all';}
-function groupCards(){const q=byId('search').value.toLocaleLowerCase().trim(),foil=byId('foil').value,set=byId('set').value,offer=byId('offer').value;const characteristics={color:byId('color').value,identity:byId('identity').value,type:byId('type').value,rarity:byId('rarity').value,mv:byId('mv').value};
+function groupCards(){const q=byId('search').value.toLocaleLowerCase().trim(),foil=byId('foil').value,set=byId('set').value,offer=byId('offer').value;const characteristics={color:byId('color').value,identity:byId('identity').value,type:byId('type').value,rarity:byId('rarity').value};
 const filtered=app.cards.filter(c=>{
 if(!(c.n+' '+c.s+' '+c.c).toLocaleLowerCase().includes(q))return false;
 if(foil==='foil'&&!String(c.f||'').includes('*F*'))return false;
@@ -199,7 +236,7 @@ setStatus('Коллекция синхронизирована · '+app.cards.le
 }
 
 let metaLoading=false;
-function metadataFilterActive(){return ['color','identity','type','rarity','mv'].some(id=>byId(id).value!=='all');}
+function metadataFilterActive(){return ['color','identity','type','rarity'].some(id=>byId(id).value!=='all');}
 function startMetadataLoad(){
  if(metaLoading||!app.cards.length||!MTG_FILTER_META.missing(app.cards,app.metadata).length)return;
  metaLoading=true;
@@ -216,8 +253,8 @@ function startMetadataLoad(){
 byId('galleryMode').onclick=()=>mode('gallery');
 byId('catalogMode').onclick=()=>mode('catalog');
 byId('search').addEventListener('input',render);
-for(const id of ['sort','foil','set','offer','color','identity','type','rarity','mv'])byId(id).addEventListener('change',render);
-byId('resetfilters').onclick=()=>{byId('search').value='';for(const id of ['foil','set','offer','color','identity','type','rarity','mv'])byId(id).value='all';byId('sort').value='original';render();};
+for(const id of ['sort','foil','set','offer','color','identity','type','rarity'])byId(id).addEventListener('change',render);
+byId('resetfilters').onclick=()=>{byId('search').value='';for(const id of ['foil','set','offer','color','identity','type','rarity'])byId(id).value='all';byId('sort').value='original';render();};
 byId('more').onclick=appendCards;
 byId('closeDialog').onclick=closeCard;
 byId('cardDialog').addEventListener('close',()=>{app.opened=null;});
