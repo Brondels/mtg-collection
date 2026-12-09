@@ -127,6 +127,12 @@ dialog{overscroll-behavior:contain}
 @media(max-width:1100px){.controls select{flex:1 1 150px;max-width:none}.search{flex-basis:100%}.advanced{flex:1 1 185px}}
 @media(max-width:720px){.wrap{padding:18px 10px}.tools-head{margin-bottom:12px}.controls{gap:7px}.controls select{flex:1 1 calc(50% - 4px);min-width:0;max-width:none}.search{min-width:0;flex-basis:100%}.advanced{min-width:0;flex:1 1 calc(50% - 4px)}.advanced[open]{flex-basis:100%}.advanced-inner select{flex:1 1 calc(50% - 4px);min-width:0}.catalog{gap:9px}.card{padding:7px}.card-tag{min-height:29px;font-size:10px}.card h3{min-height:48px;font-size:12px}.card-desc{min-height:29px;font-size:10px}.open-card{min-height:38px}.dialog-top{flex-direction:row;align-items:center}.dialog-top button{align-self:auto;white-space:normal;max-width:145px}.versions{gap:8px}.version a{font-size:11px}}
 @media(max-width:380px){.tools-head{align-items:start}.card h3{min-height:50px}.card-desc{min-height:38px}.dialog-top{flex-wrap:wrap}.dialog-top button{max-width:none;width:100%}}
+
+/* v4.2 — compact "Доп. фильтры" trigger with separate fields beneath */
+.controls>.advanced,.controls>.advanced[open]{flex:0 0 100%;width:100%;min-width:0;max-width:100%;margin-top:0}
+.controls>.advanced>summary{box-sizing:border-box;width:190px;max-width:100%;min-width:0;height:42px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:8px 13px}
+.controls>.advanced>.advanced-inner{width:100%;box-sizing:border-box;margin-top:8px}
+@media(max-width:720px){.controls>.advanced,.controls>.advanced[open]{flex-basis:100%;width:100%}.controls>.advanced>summary{width:190px;max-width:100%}}
 </style>
 </head>
 <body class="mode-catalog">
