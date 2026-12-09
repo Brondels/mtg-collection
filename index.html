@@ -189,6 +189,16 @@ dialog{overscroll-behavior:contain}
 .filters-panel>.controls>.reset-filters{display:flex;align-items:center;justify-content:center;min-width:0;width:100%;height:44px;margin:0;padding:8px 10px;border:1px solid #72644f;background:#252b33;color:#ead4a6;font-weight:720;font-size:12px;white-space:nowrap;grid-column:auto}
 .filters-panel>.controls>.reset-filters:hover{border-color:#d6b77a;background:#3a3328}
 @media(max-width:600px){.filters-panel>.controls>.reset-filters{grid-column:1/-1}}
+
+/* Refined filter grid v5.3: cohesive primary row and a true full-width expanded row */
+.filters-panel>.controls{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.filters-panel>.controls>:is(select,.edition-trigger,.advanced-trigger,.reset-filters){min-width:0;width:100%;height:44px;grid-column:auto;grid-row:auto}
+.filters-panel>.controls>.reset-filters{grid-column:auto;grid-row:auto;white-space:normal;line-height:1.2}
+.filters-panel>.controls>.advanced-inner{grid-column:1/-1;grid-row:auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.filters-panel>.controls>.edition-panel{grid-column:1/-1;grid-row:auto}
+.filters-panel>.controls>.advanced-inner>select{min-width:0}
+@media(max-width:1050px){.filters-panel>.controls{grid-template-columns:repeat(3,minmax(0,1fr))}.filters-panel>.controls>.advanced-inner{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){.filters-panel>.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.filters-panel>.controls>.reset-filters{grid-column:1/-1}.filters-panel>.controls>.advanced-inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.filters-panel .advanced-trigger{font-size:12px}}
 </style>
 </head>
 <body class="mode-catalog">
@@ -217,13 +227,13 @@ dialog{overscroll-behavior:contain}
 <button id="editionToggle" class="edition-trigger" type="button" aria-controls="editionPanel" aria-expanded="false">Все издания <span aria-hidden="true">⌄</span></button>
 <select id="set" class="edition-source" aria-label="Издание" hidden><option value="all">Все издания</option></select>
 <select id="color" aria-label="Цвет карты"><option value="all">Все цвета</option><option value="W">⚪ Белый</option><option value="U">🔵 Синий</option><option value="B">⚫ Чёрный</option><option value="R">🔴 Красный</option><option value="G">🟢 Зелёный</option><option value="M">Многоцветные</option><option value="C">Бесцветные</option></select>
-<button id="advancedToggle" class="advanced-trigger" type="button" aria-controls="advancedContent" aria-expanded="false">Доп. фильтры <span aria-hidden="true">⌄</span></button><div class="advanced-inner" id="advancedContent" hidden>
+<button id="advancedToggle" class="advanced-trigger" type="button" aria-controls="advancedContent" aria-expanded="false">Доп. фильтры <span aria-hidden="true">⌄</span></button><button id="resetfilters" type="button" class="reset-filters">Сбросить фильтры</button><div class="advanced-inner" id="advancedContent" hidden>
 <select id="identity" aria-label="Цветовая идентичность для Commander"><option value="all">Любая идентичность</option><option value="W">⚪ Белая</option><option value="U">🔵 Синяя</option><option value="B">⚫ Чёрная</option><option value="R">🔴 Красная</option><option value="G">🟢 Зелёная</option><option value="M">Многоцветная</option><option value="C">Бесцветная</option></select>
 <select id="type" aria-label="Тип карты"><option value="all">Все типы</option><option value="Creature">Существа</option><option value="Land">Земли</option><option value="Instant">Мгновенное заклинание</option><option value="Sorcery">Волшебство</option><option value="Artifact">Артефакты</option><option value="Enchantment">Чары</option><option value="Planeswalker">Плейнсволкеры</option><option value="Battle">Битвы</option></select>
 <select id="rarity" aria-label="Редкость"><option value="all">Любая редкость</option><option value="common">Обычная</option><option value="uncommon">Необычная</option><option value="rare">Редкая</option><option value="mythic">Мифическая</option></select>
 
 <select id="offer" aria-label="Обмен и продажа"><option value="all">Все предложения</option><option value="sell">Продаю</option><option value="trade">Обмен</option></select>
-</div><button id="resetfilters" type="button" class="reset-filters">Сбросить фильтры</button>
+</div>
 <div id="editionPanel" class="edition-panel" hidden>
 <label for="editionSearch">Поиск издания</label>
 <input id="editionSearch" type="search" autocomplete="off" placeholder="Например: FDN, ONE, ZNR…" aria-label="Поиск по коду издания">
