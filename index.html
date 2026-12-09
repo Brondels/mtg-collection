@@ -75,6 +75,17 @@ dialog .dialog-inner{padding:21px}
 @media(max-width:720px){.hero{padding:20px 14px}.hero-inner{display:block}.hero-counter{margin-top:15px;text-align:left;min-width:0}.wrap{padding:19px 11px}.tools-head{gap:9px;flex-wrap:wrap}.tools-head h2{font-size:18px}.toggle{width:100%;justify-content:space-around}.toggle button{flex:1}.search{flex-basis:100%}.controls select{flex:1 1 calc(50% - 5px);min-width:0;font-size:12px}.catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}.card{padding:7px;border-radius:10px}.card-tag{font-size:9px;margin-bottom:7px}.card h3{font-size:12px;min-height:34px}.open-card{font-size:11px}.dialog-top{padding:12px;flex-direction:column-reverse}.dialog-top button{align-self:flex-end}.dialog .dialog-inner{padding:11px}.versions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.version{padding:7px}.version strong{font-size:12px}.detail-meta{font-size:11px}}
 @media(max-width:360px){.catalog{gap:6px}.versions{gap:6px}.card{padding:5px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Color / mana / rarity / type selectors */
+.advanced{flex:1 1 190px;min-width:170px;position:relative}
+.advanced>summary{list-style:none;min-height:42px;padding:10px 12px;border:1px solid #827253;border-radius:9px;color:#dfc795;background:#242a32;cursor:pointer;font-weight:700;user-select:none;white-space:nowrap}
+.advanced>summary::-webkit-details-marker{display:none}
+.advanced[open]{flex-basis:100%}
+.advanced-inner{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;padding:11px;background:#1a222e;border:1px solid #3c4656;border-radius:10px}
+.advanced-inner select{flex:1 1 160px;min-width:145px;max-width:none}
+.reset-filters{background:#242d3b;border:1px solid #657187;border-radius:8px;padding:9px 13px;color:#d4def0}
+.reset-filters:hover{border-color:#d5b986}
+@media(max-width:720px){.advanced{flex:1 1 calc(50% - 5px);min-width:0}.advanced-inner select{min-width:0;flex:1 1 calc(50% - 5px)}.reset-filters{flex:1 1 100%}}
 </style>
 </head>
 <body class="mode-catalog">
@@ -96,7 +107,14 @@ dialog .dialog-inner{padding:21px}
 <select id="sort" aria-label="Сортировка"><option value="original">Исходный порядок</option><option value="name">По названию</option><option value="qty">По количеству</option></select>
 <select id="foil" aria-label="Покрытие"><option value="all">Все карты</option><option value="foil">Только foil</option><option value="normal">Без foil</option></select>
 <select id="set" aria-label="Издание"><option value="all">Все издания</option></select>
+<select id="color" aria-label="Цвет карты"><option value="all">Все цвета</option><option value="W">⚪ Белый</option><option value="U">🔵 Синий</option><option value="B">⚫ Чёрный</option><option value="R">🔴 Красный</option><option value="G">🟢 Зелёный</option><option value="M">Многоцветные</option><option value="C">Бесцветные</option></select>
+<details class="advanced" id="advanced"><summary>Доп. фильтры ▾</summary><div class="advanced-inner">
+<select id="identity" aria-label="Цветовая идентичность для Commander"><option value="all">Любая идентичность</option><option value="W">⚪ Белая</option><option value="U">🔵 Синяя</option><option value="B">⚫ Чёрная</option><option value="R">🔴 Красная</option><option value="G">🟢 Зелёная</option><option value="M">Многоцветная</option><option value="C">Бесцветная</option></select>
+<select id="type" aria-label="Тип карты"><option value="all">Все типы</option><option value="Creature">Существа</option><option value="Land">Земли</option><option value="Instant">Мгновенные</option><option value="Sorcery">Волшебства</option><option value="Artifact">Артефакты</option><option value="Enchantment">Чары</option><option value="Planeswalker">Плейнсволкеры</option><option value="Battle">Битвы</option></select>
+<select id="rarity" aria-label="Редкость"><option value="all">Любая редкость</option><option value="common">Обычная</option><option value="uncommon">Необычная</option><option value="rare">Редкая</option><option value="mythic">Мифическая</option></select>
+<select id="mv" aria-label="Мана-стоимость"><option value="all">Любая мана-стоимость</option><option value="0">MV 0</option><option value="1">MV 1</option><option value="2">MV 2</option><option value="3">MV 3</option><option value="4">MV 4</option><option value="5">MV 5</option><option value="6">MV 6</option><option value="7+">MV 7+</option></select>
 <select id="offer" aria-label="Обмен и продажа"><option value="all">Все предложения</option><option value="sell">Продаю</option><option value="trade">Обмен</option></select>
+<button id="resetfilters" type="button" class="reset-filters">Сбросить фильтры</button></div></details>
 </div>
 <div class="status" id="status" role="status">Загружаем галерею…</div>
 <div class="catalog" id="catalog"></div>
@@ -111,11 +129,11 @@ dialog .dialog-inner{padding:21px}
 </div>
 <div class="dialog-inner"><div class="versions" id="versions"></div></div>
 </dialog>
-<script src="config.js"></script>
+<script src="config.js"></script><script src="card-filters.js"></script>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
-const app={cards:[],revision:-1,mode:'catalog',filtered:[],shown:0,opened:null};
+const app={cards:[],metadata:{},revision:-1,mode:'catalog',filtered:[],shown:0,opened:null};
 const setStatus=(message,error=false)=>{const s=byId('status');s.textContent=message;s.classList.toggle('error',error);};
 const sumQty=cards=>cards.reduce((total,c)=>total+Number(c.q||0),0);
 const imageUrl=(c,version='normal',back=false)=>'https://api.scryfall.com/cards/'+encodeURIComponent(String(c.s).toLowerCase())+'/'+encodeURIComponent(String(c.c))+'?format=image&version='+version+(back?'&face=back':'');
@@ -124,12 +142,14 @@ function node(tag,klass,value){const n=document.createElement(tag);if(klass)n.cl
 function setImage(img,card,version,back=false){img.src=imageUrl(card,version,back);img.alt=card.n+' ('+card.s+' #'+card.c+')';img.loading='lazy';img.onerror=()=>{img.onerror=null;img.style.opacity='.5';};}
 function updateStats(){const names=new Set(app.cards.map(c=>c.n.toLocaleLowerCase()));byId('collectionStats').textContent=names.size.toLocaleString('ru-RU')+' названий · '+sumQty(app.cards).toLocaleString('ru-RU')+' карт';}
 function fillSets(){const el=byId('set');const previous=el.value;el.replaceChildren(new Option('Все издания','all'));const codes=[...new Set(app.cards.map(c=>String(c.s||'').toUpperCase()))].sort();for(const code of codes)el.add(new Option(code,code));el.value=codes.includes(previous)?previous:'all';}
-function groupCards(){const q=byId('search').value.toLocaleLowerCase().trim(),foil=byId('foil').value,set=byId('set').value,offer=byId('offer').value;const filtered=app.cards.filter(c=>{
+function groupCards(){const q=byId('search').value.toLocaleLowerCase().trim(),foil=byId('foil').value,set=byId('set').value,offer=byId('offer').value;const characteristics={color:byId('color').value,identity:byId('identity').value,type:byId('type').value,rarity:byId('rarity').value,mv:byId('mv').value};
+const filtered=app.cards.filter(c=>{
 if(!(c.n+' '+c.s+' '+c.c).toLocaleLowerCase().includes(q))return false;
 if(foil==='foil'&&!String(c.f||'').includes('*F*'))return false;
 if(foil==='normal'&&String(c.f||'').includes('*F*'))return false;
 if(set!=='all'&&String(c.s).toUpperCase()!==set)return false;
 if(offer!=='all'&&c.offer!==offer)return false;
+if(!MTG_FILTER_META.matching(c,MTG_FILTER_META.get(c,app.metadata),characteristics))return false;
 return true;
 });
 const groups=new Map();
@@ -169,14 +189,31 @@ const url=cfg.url+'/rest/v1/collection_public?select=payload%2Crevision&id=eq.1'
 const res=await fetch(url,{headers:{'apikey':cfg.key,'Accept':'application/json'},cache:'no-store'});
 if(!res.ok)throw new Error('Ошибка подключения ('+res.status+')');
 const rows=await res.json();const data=rows[0];if(!data||!data.payload||!Array.isArray(data.payload.cards))throw new Error('Коллекция пока не опубликована');
-if(data.revision!==app.revision){app.revision=data.revision;app.cards=data.payload.cards;updateStats();fillSets();render();}
+if(data.revision!==app.revision){app.revision=data.revision;app.cards=data.payload.cards;app.metadata=data.payload.metadata||{};MTG_FILTER_META.seed(app.cards,app.metadata);updateStats();fillSets();render();startMetadataLoad();}
 setStatus('Коллекция синхронизирована · '+app.cards.length.toLocaleString('ru-RU')+' позиций');
 }catch(e){setStatus(e.message,true);}
 }
+
+let metaLoading=false;
+function metadataFilterActive(){return ['color','identity','type','rarity','mv'].some(id=>byId(id).value!=='all');}
+function startMetadataLoad(){
+ if(metaLoading||!app.cards.length||!MTG_FILTER_META.missing(app.cards,app.metadata).length)return;
+ metaLoading=true;
+ MTG_FILTER_META.ensure(app.cards,app.metadata,
+  message=>setStatus(message),
+  ()=>{if(metadataFilterActive())render();}
+ ).then(()=>{
+  metaLoading=false;
+  if(metadataFilterActive())render();
+  setStatus('Коллекция синхронизирована · характеристики карт загружены');
+ }).catch(e=>{metaLoading=false;setStatus('Не все характеристики доступны: '+e.message,true);});
+}
+
 byId('galleryMode').onclick=()=>mode('gallery');
 byId('catalogMode').onclick=()=>mode('catalog');
 byId('search').addEventListener('input',render);
-for(const id of ['sort','foil','set','offer'])byId(id).addEventListener('change',render);
+for(const id of ['sort','foil','set','offer','color','identity','type','rarity','mv'])byId(id).addEventListener('change',render);
+byId('resetfilters').onclick=()=>{byId('search').value='';for(const id of ['foil','set','offer','color','identity','type','rarity','mv'])byId(id).value='all';byId('sort').value='original';render();};
 byId('more').onclick=appendCards;
 byId('closeDialog').onclick=closeCard;
 byId('cardDialog').addEventListener('close',()=>{app.opened=null;});
